@@ -1,6 +1,6 @@
 # RETAC El Arish — Guest Links, Menu & TV Channels / ريتاك العريش
 
-صفحة النزلاء: منيو المطعم (عربي/إنجليزي) مع «الشيك» لحساب الأصناف والأسعار،
+صفحة النزلاء: منيو المطعم (عربي/إنجليزي) للتصفح والأسعار فقط (من غير طلب أو إضافة)،
 وقائمة قنوات التلفزيون، وروابط الحجز والتواصل.
 
 ## التشغيل محليًا
@@ -9,7 +9,7 @@
 
 > الخطوط والروابط الخارجية (Google Fonts، واتساب، فيسبوك، إنستجرام، الخرائط
 > والموقع الرسمي) تحتاج اتصالًا بالإنترنت. محتوى الصفحة والصور والمنيو وقائمة
-> القنوات والشيك تعمل محليًا بالكامل.
+> القنوات تعمل محليًا بالكامل.
 
 ## تركيب الملفات
 
@@ -17,7 +17,7 @@
 الصور (صور الأصناف، اللوجو، وصورة المطعم) مضمّنة داخل الكود نفسه.
 
 ```text
-index.html          هيكل الصفحة: الرئيسية + المنيو + قنوات التلفزيون + الشيك
+index.html          هيكل الصفحة: الرئيسية + المنيو + قنوات التلفزيون
 README.md           هذا الملف
 assets/
   styles.css        التصميم والألوان والتنسيق المتجاوب
@@ -27,14 +27,14 @@ assets/
   images-8.js       كل الصور المضمّنة (FOOD_IMAGES + SITE_IMAGES)
                     متقسمة ملفات صغيرة (كل ملف أقل من 800KB) عشان
                     الرفع على GitHub يعدّي من غير خطأ الحجم
-  app.js            منطق التشغيل: اللغة، البحث، الفئات، تفاصيل الصنف، والشيك
+  app.js            منطق التشغيل: اللغة، البحث، الفئات، وتفاصيل الصنف
 ```
 
 ## أين تعدّل؟
 
 - **الأسعار وأصناف المنيو وقنوات التلفزيون والنصوص:** `assets/data.js`
 - **الشكل والألوان والمسافات:** `assets/styles.css`
-- **طريقة عمل البحث والشيك والتنقل بين الصفحات:** `assets/app.js`
+- **طريقة عمل البحث والتنقل بين الصفحات:** `assets/app.js`
 - **ترتيب أقسام الصفحة والروابط الظاهرة:** `index.html`
 
 ## النشر على GitHub Pages
@@ -49,7 +49,7 @@ branch**، واختر الفرع `main` والمجلد `/ (root)`، ثم احف�
 
 Open `index.html` in a browser — all paths are relative, so no local server is
 required. Google Fonts and external links need an internet connection; the page
-content, images, menu, TV channels, and bill work fully offline.
+content, images, menu, and TV channels work fully offline.
 
 The whole site is **text files only**: every image (menu photos, logo, and the
 restaurant photo) is embedded as a data URI in `assets/images-1.js` … `assets/images-8.js`

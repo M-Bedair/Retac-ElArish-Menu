@@ -2,7 +2,8 @@
    RETAC El Arish — app.js (logic)
    Sections: 1) State & helpers  2) Language  3) Menu render
    4) Tabs / search / view mode  5) Item detail modal
-   6) Cart  7) WhatsApp order  8) Navigation & events
+   6) TV channel list  7) Navigation & events
+   Browse-only menu: items show prices, there is no ordering.
    Data lives in data.js (STR, MENU, TV_CHANNELS) + images-1..8.js
    (FOOD_IMAGES, SITE_IMAGES). Design in styles.css.
    ============================================================ */
@@ -14,17 +15,15 @@ var viewMode = "grid";           // "photo" (large cards) | "list" | "grid"
 var menuMode = "cat";            // "cat" (one category only) | "search"
 var currentCat = MENU[0].id;     // category shown (tabs filter in place)
 var beforeSearch = { mode: "cat", catId: MENU[0].id };
-var cart = {};                   // key "catId|itemIndex|sizeIndex" -> qty
-var detail = null;               // {catId, idx, size, qty}
+var detail = null;               // {catId, idx, size}
 var tvQuery = "";
 var tvCat = "all";               // TV category filter ("all" = every category)
-var WA_NUMBER = "201006004810";
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function money(n) { return n.toFixed(2) + " " + STR[lang].currency; }
 /* One shared image source for every view mode (photo / list / grid),
-   the detail modal and the cart: the photos are embedded as data
+   the detail modal: the photos are embedded as data
    URIs in images-1..8.js (FOOD_IMAGES), so item images need no external
    request and cannot break in any browser or exported copy. */
 function imgSrc(key) { return FOOD_IMAGES[key] || FOOD_IMAGES._fallback; }
@@ -54,35 +53,6 @@ function itemName(item) { return lang === "ar" ? item[2] : item[0]; }
 function itemAlt(item)  { return lang === "ar" ? item[0] : item[2]; }
 function itemDesc(item) { return lang === "ar" ? item[4] : item[3]; }
 
-function cartKey(catId, idx, size) { return catId + "|" + idx + "|" + (size || 0); }
-function cartCount() {
-  var n = 0; for (var k in cart) n += cart[k]; return n;
-}
-function cartTotal() {
-  var t = 0;
-  for (var k in cart) {
-    var p = k.split("|"), item = findCat(p[0]).items[+p[1]];
-    t += unitPrice(item, +p[2]) * cart[k];
-  }
-  return t;
-}
-function itemInCart(catId, idx) {
-  var n = 0;
-  for (var k in cart) {
-    var p = k.split("|");
-    if (p[0] === catId && +p[1] === idx) n += cart[k];
-  }
-  return n;
-}
-
-var toastTimer = null;
-function toast(msg) {
-  var t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1900);
-}
 
 /* ---------- 2) Language ---------- */
 function setLang(l) {
@@ -110,7 +80,6 @@ function setLang(l) {
   renderMenu();
   renderTvTabs();
   renderTv();
-  renderCart();
   if (detail) fillDetail();
 }
 
@@ -128,13 +97,6 @@ function badgeHtml(item) {
   return '<span class="badge ' + item[6] + '">' + STR[lang].badges[item[6]] + "</span>";
 }
 
-function addBtnHtml(cat, idx) {
-  var inCart = itemInCart(cat.id, idx);
-  return '<button type="button" class="add-btn" data-add data-cat="' + cat.id + '" data-idx="' + idx + '" aria-label="' + STR[lang].add + '">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' +
-    (inCart ? '<span class="in-cart">' + inCart + "</span>" : "") +
-    "</button>";
-}
 function cardHtml(cat, item, idx) {
   if (viewMode === "photo") {
     return '<article class="pcard" data-cat="' + cat.id + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + esc(itemName(item)) + '">' +
@@ -142,10 +104,9 @@ function cardHtml(cat, item, idx) {
         (item[6] ? '<div class="badges pc-badges">' + badgeHtml(item) + "</div>" : "") +
         '<div class="pc-bar"><span class="pc-name">' + esc(itemName(item)) + "</span>" + pricePill(item) + "</div>" +
       "</div>" +
-      '<div class="pc-under"><p class="pc-desc">' + esc(itemDesc(item)) + "</p>" + addBtnHtml(cat, idx) + "</div>" +
+      '<div class="pc-under"><p class="pc-desc">' + esc(itemDesc(item)) + "</p></div>" +
       "</article>";
   }
-  var inCart = itemInCart(cat.id, idx);
   return '<article class="card" data-cat="' + cat.id + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + esc(itemName(item)) + '">' +
     '<div class="ph"><img src="' + imgSrc(item[5]) + '" alt="' + esc(itemName(item)) + '"></div>' +
     '<div class="body">' +
@@ -153,12 +114,7 @@ function cardHtml(cat, item, idx) {
       '<div class="name">' + esc(itemName(item)) + "</div>" +
       '<div class="alt">' + esc(itemAlt(item)) + "</div>" +
       '<div class="desc">' + esc(itemDesc(item)) + "</div>" +
-      '<div class="foot">' + pricePill(item) +
-        '<button type="button" class="add-btn" data-add data-cat="' + cat.id + '" data-idx="' + idx + '" aria-label="' + STR[lang].add + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' +
-          (inCart ? '<span class="in-cart">' + inCart + "</span>" : "") +
-        "</button>" +
-      "</div>" +
+      '<div class="foot">' + pricePill(item) + "</div>" +
     "</div></article>";
 }
 
@@ -260,7 +216,7 @@ function setViewMode(mode) {
 
 /* ---------- 5) Item detail modal ---------- */
 function openDetail(catId, idx) {
-  detail = { catId: catId, idx: idx, size: 0, qty: 1 };
+  detail = { catId: catId, idx: idx, size: 0 };
   fillDetail();
   $("detailOverlay").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -287,93 +243,10 @@ function fillDetail() {
         '</span><span class="p">' + item[1][s] + " " + STR[lang].currency + "</span></button>";
     }).join("");
   }
-  $("qtyVal").textContent = detail.qty;
-  $("detailTotal").textContent = money(unitPrice(item, detail.size) * detail.qty);
+  $("detailPrice").textContent = money(unitPrice(item, detail.size));
 }
 
-/* ---------- 6) Bill (الشيك) ---------- */
-function addToCart(catId, idx, size, qty) {
-  var k = cartKey(catId, idx, size);
-  cart[k] = (cart[k] || 0) + qty;
-  renderCart();
-  renderMenu();
-  toast(STR[lang].added);
-}
-function setCartQty(key, qty) {
-  if (qty <= 0) delete cart[key]; else cart[key] = qty;
-  renderCart();
-  renderMenu();
-}
-function renderCart() {
-  var n = cartCount(), total = cartTotal();
-  document.querySelectorAll("[data-cart-count]").forEach(function (el) {
-    el.textContent = n;
-    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-  });
-  var fab = $("fabTotal");
-  fab.hidden = n === 0;
-  fab.textContent = money(total);
-
-  var keys = Object.keys(cart);
-  if (!keys.length) {
-    $("cartItems").innerHTML = '<div class="cart-empty">' + STR[lang].cartEmpty + "</div>";
-  } else {
-    $("cartItems").innerHTML = keys.map(function (k) {
-      var p = k.split("|"), cat = findCat(p[0]), item = cat.items[+p[1]], size = +p[2];
-      var sizeLabel = Array.isArray(item[1])
-        ? (size === 0 ? STR[lang].small : STR[lang].large) : "";
-      return '<div class="cart-line bill-line">' +
-        '<div class="info"><div class="nm">' + esc(itemName(item)) +
-        (sizeLabel ? ' <span class="sz">(' + sizeLabel + ")</span>" : "") + "</div>" +
-        '<div class="unit">' + cart[k] + " \u00d7 " +
-        money(unitPrice(item, size)) + "</div></div>" +
-        '<div class="side"><div class="sub">' + money(unitPrice(item, size) * cart[k]) + "</div>" +
-        '<div class="stepper sm">' +
-          '<button type="button" data-dec="' + k + '" aria-label="-">−</button>' +
-          '<span class="q">' + cart[k] + "</span>" +
-          '<button type="button" data-inc="' + k + '" aria-label="+">+</button>' +
-        "</div></div></div>";
-    }).join("");
-  }
-  $("cartTotal").textContent = money(total);
-  $("billCount").textContent = n;
-  updateSendLink();
-}
-function openCart() {
-  $("cartOverlay").classList.add("open");
-  document.body.style.overflow = "hidden";
-}
-function closeCart() {
-  $("cartOverlay").classList.remove("open");
-  document.body.style.overflow = "";
-}
-
-/* ---------- 7) WhatsApp bill ---------- */
-function orderMessage() {
-  var lines = ["الشيك — طلب من منيو ريتاك العريش", ""];
-  Object.keys(cart).forEach(function (k) {
-    var p = k.split("|"), item = findCat(p[0]).items[+p[1]], size = +p[2];
-    var sizeLabel = Array.isArray(item[1])
-      ? " (" + (size === 0 ? STR.ar.small : STR.ar.large) + ")" : "";
-    lines.push("• " + item[2] + sizeLabel + " — " +
-      unitPrice(item, size).toFixed(2) + " ج.م × " + cart[k] +
-      " = " + (unitPrice(item, size) * cart[k]).toFixed(2) + " ج.م");
-  });
-  lines.push("", "إجمالي الشيك: " + cartTotal().toFixed(2) + " ج.م");
-  var name = $("guestName").value.trim(), room = $("roomNo").value.trim();
-  if (name) lines.push("الاسم: " + name);
-  if (room) lines.push("رقم الغرفة: " + room);
-  return lines.join("\n");
-}
-function updateSendLink() {
-  var btn = $("sendOrder"), has = cartCount() > 0;
-  btn.classList.toggle("disabled", !has);
-  btn.href = has
-    ? "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(orderMessage())
-    : "https://wa.me/" + WA_NUMBER;
-}
-
-/* ---------- 7b) TV channel list ---------- */
+/* ---------- 6) TV channel list ---------- */
 function renderTvTabs() {
   var all = '<button type="button" class="tab' + (tvCat === "all" ? " active" : "") +
     '" data-tv-tab="all">' + STR[lang].tvAll + "</button>";
@@ -419,7 +292,7 @@ function showTv() {
   history.replaceState(null, "", "#tv");
 }
 
-/* ---------- 8) Navigation & events ---------- */
+/* ---------- 7) Navigation & events ---------- */
 function showMenu(catId) {
   document.body.classList.remove("view-home");
   $("homeView").hidden = true;
@@ -502,17 +375,8 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   b.addEventListener("click", function () { setViewMode(b.getAttribute("data-view")); });
 });
 
-/* Card tap -> detail; "+" button -> quick add (sized items open detail) */
+/* Card tap -> item detail (browse only, no ordering) */
 $("menuList").addEventListener("click", function (e) {
-  var addBtn = e.target.closest("[data-add]");
-  if (addBtn) {
-    e.stopPropagation();
-    var catId = addBtn.getAttribute("data-cat"), idx = +addBtn.getAttribute("data-idx");
-    var item = findCat(catId).items[idx];
-    if (Array.isArray(item[1])) openDetail(catId, idx);
-    else addToCart(catId, idx, 0, 1);
-    return;
-  }
   var card = e.target.closest(".card, .pcard");
   if (card) openDetail(card.getAttribute("data-cat"), +card.getAttribute("data-idx"));
 });
@@ -536,40 +400,9 @@ $("detailSizes").addEventListener("click", function (e) {
   detail.size = +b.getAttribute("data-size");
   fillDetail();
 });
-$("qtyMinus").addEventListener("click", function () {
-  if (detail && detail.qty > 1) { detail.qty--; fillDetail(); }
-});
-$("qtyPlus").addEventListener("click", function () {
-  if (detail && detail.qty < 99) { detail.qty++; fillDetail(); }
-});
-$("detailAdd").addEventListener("click", function () {
-  if (!detail) return;
-  var d = detail;
-  closeDetail();
-  addToCart(d.catId, d.idx, d.size, d.qty);
-});
 
-/* Bill events */
-$("cartFab").addEventListener("click", openCart);
-$("coverCart").addEventListener("click", openCart);
-$("cartClose").addEventListener("click", closeCart);
-$("cartOverlay").addEventListener("click", function (e) {
-  if (e.target === this) closeCart();
-});
-$("cartItems").addEventListener("click", function (e) {
-  var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-  if (inc) setCartQty(inc.getAttribute("data-inc"), cart[inc.getAttribute("data-inc")] + 1);
-  if (dec) setCartQty(dec.getAttribute("data-dec"), cart[dec.getAttribute("data-dec")] - 1);
-});
-$("clearCart").addEventListener("click", function () {
-  cart = {};
-  renderCart();
-  renderMenu();
-});
-$("guestName").addEventListener("input", updateSendLink);
-$("roomNo").addEventListener("input", updateSendLink);
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") { closeDetail(); closeCart(); }
+  if (e.key === "Escape") closeDetail();
 });
 
 /* Image fallback: if a photo fails to load, swap in the restaurant photo */

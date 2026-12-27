@@ -36,16 +36,8 @@ var STR = {
     menuFoot: "لطلبات خدمة الغرف والاستفسارات اتصل بنا أو راسلنا واتساب",
     currency: "ج.م", small: "صغير", large: "كبير",
     items: "صنف",
-    add: "أضف للشيك", added: "تمت الإضافة إلى الشيك",
-    cart: "الشيك", cartEmpty: "الشيك فارغ — أضف أصنافًا من المنيو وسيظهر حسابك هنا بالأسعار والإجمالي.",
-    billHint: "أصنافك وأسعارها وإجمالي حسابك",
-    billItem: "الصنف", billLineTotal: "القيمة",
-    billItems: "عدد الأصناف",
-    billIncludes: "الأسعار تشمل قيمة الخدمة وجميع الضرائب والرسوم المقررة",
-    total: "إجمالي الشيك", sendOrder: "إرسال الشيك واتساب",
-    guestName: "الاسم (اختياري)", roomNo: "رقم الغرفة (اختياري)",
-    size: "الحجم", qty: "الكمية",
-    clearCart: "إفراغ الشيك", close: "إغلاق",
+    size: "الحجم",
+    close: "إغلاق",
     badges: { seafood: "بحري", spicy: "حار", chef: "اختيار الشيف", special: "مميز" }
   },
   en: {
@@ -75,16 +67,8 @@ var STR = {
     menuFoot: "For room service and enquiries, call us or message us on WhatsApp",
     currency: "EGP", small: "S", large: "L",
     items: "items",
-    add: "Add to bill", added: "Added to your bill",
-    cart: "Your Bill", cartEmpty: "Your bill is empty — add items from the menu and your itemised bill will appear here.",
-    billHint: "Your items, prices and total",
-    billItem: "Item", billLineTotal: "Amount",
-    billItems: "Items",
-    billIncludes: "Prices include service charge and all applicable taxes",
-    total: "Bill total", sendOrder: "Send bill on WhatsApp",
-    guestName: "Name (optional)", roomNo: "Room number (optional)",
-    size: "Size", qty: "Quantity",
-    clearCart: "Clear bill", close: "Close",
+    size: "Size",
+    close: "Close",
     badges: { seafood: "Seafood", spicy: "Spicy", chef: "Chef's pick", special: "Special" }
   }
 };
