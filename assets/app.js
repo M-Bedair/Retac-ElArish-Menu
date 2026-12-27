@@ -582,3 +582,64 @@ if (location.hash.indexOf("#menu") === 0) {
 } else if (location.hash === "#tv") {
   showTv();
 }
+
+/* ---------- Starfield background (Sinai sky at night) ----------
+   110 twinkling, slowly drifting stars on a fixed canvas behind the
+   card, with gentle mouse parallax. Reduced-motion: one static frame. */
+(function () {
+  var cv = document.querySelector("[data-stars]");
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext("2d");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var stars = [], mouse = { x: 0, y: 0 }, w = 0, h = 0, raf = 0;
+
+  function size() {
+    var r = cv.parentElement.getBoundingClientRect();
+    w = cv.width = Math.max(50, Math.round(r.width));
+    h = cv.height = Math.max(50, Math.round(r.height));
+  }
+  function seed() {
+    stars = [];
+    for (var i = 0; i < 110; i++) {
+      stars.push({
+        x: Math.random() * w, y: Math.random() * h,
+        z: 0.25 + Math.random() * 0.95, ph: Math.random() * 7
+      });
+    }
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#fff";
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      if (!reduceMotion) {
+        s.x -= s.z * 0.22;
+        if (s.x < -4) { s.x = w + 4; s.y = Math.random() * h; }
+        if (s.y > h) s.y = Math.random() * h;
+      }
+      var tw = reduceMotion ? 0.8
+        : 0.4 + 0.6 * Math.abs(Math.sin((t || 0) * 0.0016 + s.ph));
+      ctx.globalAlpha = tw;
+      ctx.beginPath();
+      ctx.arc(s.x + mouse.x * s.z * 16, s.y + mouse.y * s.z * 11, s.z * 1.9, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!reduceMotion) raf = requestAnimationFrame(draw);
+  }
+
+  size();
+  seed();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { size(); if (reduceMotion) draw(0); })
+      .observe(cv.parentElement);
+  } else {
+    window.addEventListener("resize", function () { size(); if (reduceMotion) draw(0); });
+  }
+  window.addEventListener("pointermove", function (e) {
+    mouse.x = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+    mouse.y = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+  }, { passive: true });
+  document.addEventListener("pointerleave", function () { mouse.x = 0; mouse.y = 0; });
+  draw(0);
+})();
