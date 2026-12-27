@@ -8,7 +8,7 @@
    ============================================================ */
 
 /* ---------- 1) State & helpers ---------- */
-var lang = "ar";
+var lang = "en";
 var query = "";
 var viewMode = "grid";           // "photo" (large cards) | "list" | "grid"
 var menuMode = "cat";            // "cat" (one category only) | "search"
@@ -576,7 +576,7 @@ document.addEventListener("error", function (e) {
 
 /* Init */
 applySiteImages();
-setLang("ar");
+setLang("en");
 if (location.hash.indexOf("#menu") === 0) {
   showMenu(location.hash.split("/")[1] || null);
 } else if (location.hash === "#tv") {
