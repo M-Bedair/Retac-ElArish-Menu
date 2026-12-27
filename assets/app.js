@@ -409,6 +409,7 @@ function renderTv() {
   $("clearTvSearch").hidden = !tvQuery;
 }
 function showTv() {
+  document.body.classList.remove("view-home");
   $("homeView").hidden = true;
   $("menuView").hidden = true;
   $("tvView").hidden = false;
@@ -420,6 +421,7 @@ function showTv() {
 
 /* ---------- 8) Navigation & events ---------- */
 function showMenu(catId) {
+  document.body.classList.remove("view-home");
   $("homeView").hidden = true;
   $("tvView").hidden = true;
   $("menuView").hidden = false;
@@ -431,6 +433,7 @@ function showMenu(catId) {
   history.replaceState(null, "", "#menu/" + currentCat);
 }
 function showHome() {
+  document.body.classList.add("view-home");
   $("menuView").hidden = true;
   $("tvView").hidden = true;
   $("homeView").hidden = false;
