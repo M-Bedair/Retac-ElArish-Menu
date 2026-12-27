@@ -21,6 +21,24 @@ body{
   min-height:100vh;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
+/* Page backdrop: minimalist line drawing of the resort (entrance,
+   palms, pool) on cream, fixed behind the card. The drawing sits
+   at the bottom corners with an empty centre, so the card rests
+   in the middle of the scene. Image is embedded in images-8.js
+   (SITE_IMAGES.bg) and handed over as --bg-img by app.js. */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-color:var(--paper);
+  background-image:linear-gradient(rgba(243,241,234,.16),rgba(243,241,234,.16)),var(--bg-img,none);
+  background-size:cover,cover;
+  background-position:center bottom,center bottom;
+  background-repeat:no-repeat;
+}
+/* Portrait phones: cover would crop the corner drawings away, so
+   show the whole panorama as a strip along the bottom instead. */
+@media(max-width:700px){
+  body::before{background-size:cover,100% auto}
+}
 button,a{-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 .ltr{direction:ltr;unicode-bidi:embed}

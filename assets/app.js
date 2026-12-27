@@ -33,6 +33,10 @@ function imgSrc(key) { return FOOD_IMAGES[key] || FOOD_IMAGES._fallback; }
    copy them into the static <img data-site-img="..."> tags. */
 function applySiteImages() {
   if (typeof SITE_IMAGES === "undefined") return;
+  /* Line-drawing panorama behind the card (styles.css body::before) */
+  if (SITE_IMAGES.bg) {
+    document.documentElement.style.setProperty("--bg-img", 'url("' + SITE_IMAGES.bg + '")');
+  }
   document.querySelectorAll("[data-site-img]").forEach(function (img) {
     var src = SITE_IMAGES[img.getAttribute("data-site-img")];
     if (src) img.src = src;
