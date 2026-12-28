@@ -112,7 +112,6 @@ function cardHtml(cat, item, idx) {
     '<div class="body">' +
       (item[6] ? '<div class="badges">' + badgeHtml(item) + "</div>" : "") +
       '<div class="name">' + esc(itemName(item)) + "</div>" +
-      '<div class="alt">' + esc(itemAlt(item)) + "</div>" +
       '<div class="desc">' + esc(itemDesc(item)) + "</div>" +
       '<div class="foot">' + pricePill(item) + "</div>" +
     "</div></article>";
@@ -121,7 +120,7 @@ function cardHtml(cat, item, idx) {
 function catHeadHtml(cat) {
   return '<div class="cat-head"><h3>' + esc(cat[lang]) + '</h3>' +
     '<span class="count">(' + cat.items.length + ")</span>" +
-    '<span class="other">' + esc(lang === "ar" ? cat.en : cat.ar) + "</span></div>";
+    "</div>";
 }
 function cardsHtml(cat, filter) {
   var cards = "", shown = 0;
@@ -232,7 +231,6 @@ function fillDetail() {
   $("detailImg").alt = itemName(item);
   $("detailBadges").innerHTML = badgeHtml(item);
   $("detailName").textContent = itemName(item);
-  $("detailAlt").textContent = itemAlt(item);
   $("detailDesc").textContent = itemDesc(item);
   var sized = Array.isArray(item[1]);
   $("detailSizeWrap").hidden = !sized;
@@ -268,13 +266,12 @@ function renderTv() {
       if (!match) return;
       shown++;
       rows += '<div class="tv-row"><span class="tv-num">' + ch[0] + "</span>" +
-        '<span class="tv-names"><span class="tv-name">' + esc(lang === "ar" ? ch[2] : ch[1]) + "</span>" +
-        '<span class="tv-alt">' + esc(lang === "ar" ? ch[1] : ch[2]) + "</span></span></div>";
+        '<span class="tv-names"><span class="tv-name">' + esc(lang === "ar" ? ch[2] : ch[1]) + "</span>" + '</span></div>';
     });
     if (!rows) return;
     html += '<section class="tv-cat"><div class="cat-head"><h3>' + esc(cat[lang]) + "</h3>" +
       '<span class="count">(' + cat.items.length + ")</span>" +
-      '<span class="other">' + esc(lang === "ar" ? cat.en : cat.ar) + "</span></div>" +
+      "</div>" +
       '<div class="tv-rows">' + rows + "</div></section>";
   });
   $("tvList").innerHTML = '<div class="page-in">' + html + "</div>";
