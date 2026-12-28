@@ -87,8 +87,8 @@ function setLang(l) {
 function pricePill(item) {
   var cur = STR[lang].currency;
   if (Array.isArray(item[1])) {
-    return '<span class="price-pill"><span class="sz">' + STR[lang].small + "</span>" + item[1][0] +
-           ' <span class="sz">' + STR[lang].large + "</span>" + item[1][1] + " " + cur + "</span>";
+    return '<span class="price-pill sized"><span class="pr"><span class="sz">' + STR[lang].small + "</span>" + item[1][0] + " " + cur + "</span>" +
+           '<span class="pr"><span class="sz">' + STR[lang].large + "</span>" + item[1][1] + " " + cur + "</span></span>";
   }
   return '<span class="price-pill">' + item[1] + " " + cur + "</span>";
 }
