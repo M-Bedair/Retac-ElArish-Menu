@@ -141,10 +141,10 @@ var MENU = [
     ["Beef Shawarma", "220.00", "شاورمة لحمة", "Beef shawarma sandwich.", "ساندوتش شاورمة لحمة.", "beefshawarma"]
   ]},
   { id: "midnight", ar: "قائمة ما بعد منتصف الليل", en: "After Midnight", items: [
-    ["Assorted Salad", "80.00", "سلطة متنوعة", "A mixed assorted salad.", "سلطة مشكلة متنوعة.", "chefsalad"],
+    ["Assorted Salad", "80.00", "سلطة متنوعة", "A mixed assorted salad.", "سلطة مشكلة متنوعة.", "assortedsalad"],
     ["Burger", "225.00", "برجر", "A late-night burger.", "برجر لوجبة ما بعد منتصف الليل.", "burger"],
     ["Pane", "350.00", "بانية", "Crispy pane plate.", "طبق بانية مقرمش.", "breadedchicken"],
-    ["Oriental Salad", "80.00", "سلطة شرقية", "Oriental-style salad.", "سلطة على الطريقة الشرقية.", "fattoush"],
+    ["Oriental Salad", "80.00", "سلطة شرقية", "Oriental-style salad.", "سلطة على الطريقة الشرقية.", "orientalsalad"],
     ["Assorted Cheese Platter", "200.00", "طبق جبن مشكل", "A platter of assorted cheeses.", "طبق من تشكيلة الأجبان.", "cheeseplatter"]
   ]},
   { id: "children", ar: "قائمة الأطفال", en: "Children's Menu", items: [
