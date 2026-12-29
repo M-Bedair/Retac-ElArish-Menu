@@ -84,11 +84,15 @@ function setLang(l) {
 }
 
 /* ---------- 3) Menu render ---------- */
+function sizeLabel(item, s) {
+  if (s === 1) return STR[lang].large;
+  return /Pizza/.test(item[0]) ? STR[lang].medium : STR[lang].small;
+}
 function pricePill(item) {
   var cur = STR[lang].currency;
   if (Array.isArray(item[1])) {
-    return '<span class="price-pill sized"><span class="pr"><span class="sz">' + STR[lang].small + "</span>" + item[1][0] + " " + cur + "</span>" +
-           '<span class="pr"><span class="sz">' + STR[lang].large + "</span>" + item[1][1] + " " + cur + "</span></span>";
+    return '<span class="price-pill sized"><span class="pr"><span class="sz">' + sizeLabel(item, 0) + "</span>" + item[1][0] + " " + cur + "</span>" +
+           '<span class="pr"><span class="sz">' + sizeLabel(item, 1) + "</span>" + item[1][1] + " " + cur + "</span></span>";
   }
   return '<span class="price-pill">' + item[1] + " " + cur + "</span>";
 }
@@ -237,7 +241,7 @@ function fillDetail() {
   if (sized) {
     $("detailSizes").innerHTML = [0, 1].map(function (s) {
       return '<button type="button" class="size-btn' + (detail.size === s ? " active" : "") +
-        '" data-size="' + s + '"><span>' + (s === 0 ? STR[lang].small : STR[lang].large) +
+        '" data-size="' + s + '"><span>' + sizeLabel(item, s) +
         '</span><span class="p">' + item[1][s] + " " + STR[lang].currency + "</span></button>";
     }).join("");
   }
