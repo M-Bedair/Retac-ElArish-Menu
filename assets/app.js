@@ -97,7 +97,7 @@ function pricePill(item) {
   return '<span class="price-pill">' + item[1] + " " + cur + "</span>";
 }
 function badgeHtml(item) {
-  if (!item[6]) return "";
+  return "";
   return '<span class="badge ' + item[6] + '">' + STR[lang].badges[item[6]] + "</span>";
 }
 
