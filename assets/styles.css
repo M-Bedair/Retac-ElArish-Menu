@@ -88,8 +88,8 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
 html[dir="ltr"] .menu-card::after{background:linear-gradient(90deg,rgba(6,24,48,.82) 8%,rgba(6,24,48,.45) 52%,rgba(6,24,48,.05) 100%)}
 .menu-card .mc-copy{position:relative;z-index:2;padding:22px 24px;color:#fff;max-width:92%;display:block}
 .menu-card .mc-kicker{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold2);margin:0 0 4px}
-.menu-card .mc-title{display:block;font-family:"Amiri",serif;font-weight:700;font-size:30px;line-height:1.25;margin:0}
-html[lang="en"] .menu-card .mc-title{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:31px}
+.menu-card .mc-title{display:block;font-family:"Amiri",serif;font-weight:700;font-size:26px;line-height:1.25;margin:0}
+html[lang="en"] .menu-card .mc-title{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:26px}
 .menu-card .mc-sub{display:block;margin:6px 0 0;font-size:14.5px;line-height:1.7;color:rgba(255,255,255,.88)}
 .menu-card .mc-arrow{position:absolute;z-index:2;bottom:20px;inset-inline-end:20px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 10px 22px rgba(0,0,0,.35);transition:transform .2s ease}
 .menu-card:hover .mc-arrow{transform:translateX(-4px)}
