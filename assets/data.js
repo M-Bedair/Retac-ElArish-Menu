@@ -67,7 +67,7 @@ var STR = {
     empty: "No matches for your search. Try another word.",
     menuFoot: "For room service and enquiries, call us",
     dial4: "To order call 4",
-    priceNote: "All prices are in Egyptian Pounds, inclusive of service charge and all applicable taxes. A delivery fee of 25.00 EGP will apply to all room service food & beverage orders",
+    priceNote: "All prices are in Egyptian Pounds, inclusive of service charge and all applicable taxes. A delivery fee of 25.00 EGP will be applied to all room service food & beverage orders",
     dietNote: "For those with special dietary requirements or allergies, please inform us to prepare a suitable menu for you",
     currency: "EGP", small: "S", medium: "M", large: "L",
     items: "items",
