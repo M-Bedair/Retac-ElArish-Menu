@@ -160,7 +160,7 @@ var MENU = [
     ["Ice Cream Fruit Salad", "100.00", "سلطة فواكه ايس كريم", "Fruit salad with ice cream.", "سلطة فواكه مع الآيس كريم.", "icecream"],
     ["Crème Caramel", "100.00", "كريم كراميل", "Classic crème caramel.", "كريم كراميل كلاسيكي.", "caramel"],
     ["Ice Cream", "100.00", "ايس كريم", "A scoop of ice cream.", "آيس كريم.", "icecream2"],
-    ["Gateau (2 Pieces)", "100.00", "جاتوه قطعتين", "Two pieces of gateau.", "قطعتان من الجاتوه.", "cake"],
+    ["Gateau", "100.00", "جاتوه", "Two pieces of gateau.", "قطعتان من الجاتوه.", "cake"],
     ["Oriental Dessert Plate", "100.00", "طبق شرقي", "An oriental sweets plate.", "طبق حلويات شرقية.", "baklava"]
   ]},
   { id: "hot", ar: "المشروبات الساخنة", en: "Hot Drinks", items: [
