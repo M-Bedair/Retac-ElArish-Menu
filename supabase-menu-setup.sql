@@ -1,7 +1,7 @@
 -- ============================================================
 -- RETAC El Arish menu — Supabase setup (run ONCE in SQL Editor)
 -- Project: create on the HOTEL account (retac.elarish90@gmail.com).
--- Admin (only writer): moh.bedair90@gmail.com
+-- Admin (only writer): retac.elarish90@gmail.com
 -- Guests (anon) can only SELECT visible categories/items and
 -- read images. Re-running is safe: seeds use ON CONFLICT DO
 -- NOTHING so panel edits are never overwritten.
@@ -72,17 +72,17 @@ drop policy if exists "public read visible items" on public.menu_items;
 create policy "public read visible items" on public.menu_items
   for select to anon, authenticated using (is_visible = true);
 
--- Admin: full access (incl. hidden rows) — moh.bedair90@gmail.com only
+-- Admin: full access (incl. hidden rows) — retac.elarish90@gmail.com only
 drop policy if exists "admin all categories" on public.menu_categories;
 create policy "admin all categories" on public.menu_categories
   for all to authenticated
-  using (auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com')
-  with check (auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com');
+  using (auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com')
+  with check (auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com');
 drop policy if exists "admin all items" on public.menu_items;
 create policy "admin all items" on public.menu_items
   for all to authenticated
-  using (auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com')
-  with check (auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com');
+  using (auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com')
+  with check (auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com');
 
 -- ---------- Storage: menu-images (public read, admin write) ----------
 insert into storage.buckets (id, name, public)
@@ -96,19 +96,19 @@ drop policy if exists "admin write menu images" on storage.objects;
 create policy "admin write menu images" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'menu-images'
-              and auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com');
+              and auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com');
 drop policy if exists "admin update menu images" on storage.objects;
 create policy "admin update menu images" on storage.objects
   for update to authenticated
   using (bucket_id = 'menu-images'
-         and auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com')
+         and auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com')
   with check (bucket_id = 'menu-images'
-              and auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com');
+              and auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com');
 drop policy if exists "admin delete menu images" on storage.objects;
 create policy "admin delete menu images" on storage.objects
   for delete to authenticated
   using (bucket_id = 'menu-images'
-         and auth.jwt() ->> 'email' = 'moh.bedair90@gmail.com');
+         and auth.jwt() ->> 'email' = 'retac.elarish90@gmail.com');
 
 -- ---------- Seed: 13 categories, 102 items (exact copy of data.js) ----------
 insert into public.menu_categories (id, name_en, name_ar, note_en, note_ar, sort_order, is_visible) values
