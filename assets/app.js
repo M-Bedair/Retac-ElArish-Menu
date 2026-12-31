@@ -26,7 +26,14 @@ function money(n) { return n.toFixed(2) + " " + STR[lang].currency; }
    the detail modal: the photos are embedded as data
    URIs in images-1..8.js (FOOD_IMAGES), so item images need no external
    request and cannot break in any browser or exported copy. */
-function imgSrc(key) { return FOOD_IMAGES[key] || FOOD_IMAGES._fallback; }
+function imgSrc(itemOrKey) {
+  /* Supabase image_url (item[7]) overrides the embedded photo. */
+  if (Array.isArray(itemOrKey)) {
+    if (itemOrKey[7]) return itemOrKey[7];
+    return FOOD_IMAGES[itemOrKey[5]] || FOOD_IMAGES._fallback;
+  }
+  return FOOD_IMAGES[itemOrKey] || FOOD_IMAGES._fallback;
+}
 
 /* Logo + restaurant photo are embedded in images-8.js (SITE_IMAGES);
    copy them into the static <img data-site-img="..."> tags. */
@@ -85,6 +92,10 @@ function setLang(l) {
 
 /* ---------- 3) Menu render ---------- */
 function sizeLabel(item, s) {
+  /* Labels saved in Supabase (item[8]) win; static fallback keeps the
+     original rule: pizza sizes are M/L, everything else S/L. */
+  var labels = item[8];
+  if (labels && labels[s] && labels[s][lang]) return labels[s][lang];
   if (s === 1) return STR[lang].large;
   return /Pizza/.test(item[0]) ? STR[lang].medium : STR[lang].small;
 }
@@ -104,7 +115,7 @@ function badgeHtml(item) {
 function cardHtml(cat, item, idx) {
   if (viewMode === "photo") {
     return '<article class="pcard" data-cat="' + cat.id + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + esc(itemName(item)) + '">' +
-      '<div class="pc-photo"><img src="' + imgSrc(item[5]) + '" alt="' + esc(itemName(item)) + '">' +
+      '<div class="pc-photo"><img src="' + imgSrc(item) + '" alt="' + esc(itemName(item)) + '">' +
         (item[6] ? '<div class="badges pc-badges">' + badgeHtml(item) + "</div>" : "") +
         '<div class="pc-bar"><span class="pc-name">' + esc(itemName(item)) + "</span>" + pricePill(item) + "</div>" +
       "</div>" +
@@ -112,7 +123,7 @@ function cardHtml(cat, item, idx) {
       "</article>";
   }
   return '<article class="card" data-cat="' + cat.id + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + esc(itemName(item)) + '">' +
-    '<div class="ph"><img src="' + imgSrc(item[5]) + '" alt="' + esc(itemName(item)) + '"></div>' +
+    '<div class="ph"><img src="' + imgSrc(item) + '" alt="' + esc(itemName(item)) + '"></div>' +
     '<div class="body">' +
       (item[6] ? '<div class="badges">' + badgeHtml(item) + "</div>" : "") +
       '<div class="name">' + esc(itemName(item)) + "</div>" +
@@ -231,7 +242,7 @@ function closeDetail() {
 }
 function fillDetail() {
   var item = findCat(detail.catId).items[detail.idx];
-  $("detailImg").src = imgSrc(item[5]);
+  $("detailImg").src = imgSrc(item);
   $("detailImg").alt = itemName(item);
   $("detailBadges").innerHTML = badgeHtml(item);
   $("detailName").textContent = itemName(item);
@@ -415,9 +426,69 @@ document.addEventListener("error", function (e) {
   }
 }, true);
 
+
+/* ---------- 8) Supabase menu data (with static fallback) ----------
+   The static MENU in data.js renders immediately. If Supabase is
+   configured and returns categories + items, it replaces MENU and
+   re-renders in place. Any failure/empty result keeps the static
+   menu, so guests always see a working menu. */
+function supabaseMenuReady() {
+  var c = window.SUPABASE_CONFIG;
+  return !!(c && c.url && c.anonKey && c.url.indexOf("__") !== 0 && c.anonKey.indexOf("__") !== 0);
+}
+function fmtPrice(v) { return Number(v).toFixed(2); }
+function toMenuItem(row) {
+  var price = (row.price_size1 != null && row.price_size2 != null)
+    ? [fmtPrice(row.price_size1), fmtPrice(row.price_size2)]
+    : fmtPrice(row.price_single != null ? row.price_single : row.price_size1);
+  var labels = [
+    { en: row.size1_label_en || "", ar: row.size1_label_ar || "" },
+    { en: row.size2_label_en || "", ar: row.size2_label_ar || "" }
+  ];
+  return [row.name_en || "", price, row.name_ar || "", row.desc_en || "",
+          row.desc_ar || "", row.image_key || "", row.badge || undefined,
+          row.image_url || "", labels];
+}
+function loadSupabaseMenu() {
+  if (!supabaseMenuReady() || typeof fetch !== "function") return;
+  var c = window.SUPABASE_CONFIG;
+  var headers = { apikey: c.anonKey, Authorization: "Bearer " + c.anonKey };
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+  var opts = { headers: headers };
+  if (ctrl) opts.signal = ctrl.signal;
+  var catUrl = c.url + "/rest/v1/menu_categories?select=*&is_visible=eq.true&order=sort_order.asc";
+  var itemUrl = c.url + "/rest/v1/menu_items?select=*&is_visible=eq.true&order=sort_order.asc";
+  Promise.all([
+    fetch(catUrl, opts).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(itemUrl, opts).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  ]).then(function (res) {
+    var cats = res[0], items = res[1];
+    if (!Array.isArray(cats) || !Array.isArray(items) || !cats.length || !items.length) return;
+    var byCat = {};
+    items.forEach(function (row) {
+      (byCat[row.category_id] = byCat[row.category_id] || []).push(toMenuItem(row));
+    });
+    var next = cats.filter(function (cat) { return byCat[cat.id] && byCat[cat.id].length; })
+      .map(function (cat) {
+        return { id: cat.id, ar: cat.name_ar, en: cat.name_en,
+                 noteAr: cat.note_ar || undefined, noteEn: cat.note_en || undefined,
+                 items: byCat[cat.id] };
+      });
+    if (!next.length) return;
+    MENU = next;
+    if (!findCat(currentCat)) currentCat = MENU[0].id;
+    if (!findCat(beforeSearch.catId)) beforeSearch.catId = MENU[0].id;
+    renderTabs();
+    renderMenu();
+  }).catch(function () { /* static MENU stays — fallback */ })
+    .then(function () { if (timer) clearTimeout(timer); });
+}
+
 /* Init */
 applySiteImages();
 setLang("en");
+loadSupabaseMenu();
 if (location.hash.indexOf("#menu") === 0) {
   showMenu(location.hash.split("/")[1] || null);
 } else if (location.hash === "#tv") {
